@@ -1,7 +1,7 @@
 #pragma once
 
 // ===== Texture =====
-#define ID_TEX_PLAYER_SMALL         10
+#define ID_TEX_PLAYER         10
 #define ID_TEX_WALKER               20
 #define ID_TEX_SHELL_WALKER         21
 #define ID_TEX_SHELL                22
@@ -13,7 +13,9 @@
 
 #pragma region SPRITE
 // ===== Sprite ===== 
-#define ID_SPRITE_PLAYER_SMALL      10000
+#define ID_SPRITE_PLAYER_SMALL		10000
+#define ID_SPRITE_PLAYER_BIG        11000
+#define ID_SPRITE_PLAYER_DEATH      12000
 #define ID_SPRITE_WALKER            20000
 #define ID_SPRITE_SHELL_WALKER      21000
 #define ID_SPRITE_SHELL             22000
@@ -37,12 +39,21 @@
 
 #pragma region ANIMATION
 // ===== PLAYER =====
-#define ID_ANI_PLAYER_IDLE      100
-#define ID_ANI_PLAYER_WALK      101
-#define ID_ANI_PLAYER_RUN       102
-#define ID_ANI_PLAYER_SKID      103
-#define ID_ANI_PLAYER_JUMP      104
-#define ID_ANI_PLAYER_FALL      105
+#define ID_ANI_SMALL_PLAYER_IDLE		100
+#define ID_ANI_SMALL_PLAYER_WALK		101
+#define ID_ANI_SMALL_PLAYER_RUN			102
+#define ID_ANI_SMALL_PLAYER_SKID		103
+#define ID_ANI_SMALL_PLAYER_JUMP		104
+#define ID_ANI_SMALL_PLAYER_FALL		105
+
+#define ID_ANI_BIG_PLAYER_IDLE			106
+#define ID_ANI_BIG_PLAYER_WALK			107
+#define ID_ANI_BIG_PLAYER_RUN			108
+#define ID_ANI_BIG_PLAYER_SKID			109
+#define ID_ANI_BIG_PLAYER_JUMP			110
+#define ID_ANI_BIG_PLAYER_FALL			111
+
+#define ID_ANI_PLAYER_DIE				112
 // ===== ENEMY =====
 #define ID_ANI_WALKER_WALK      300
 #define ID_ANI_WALKER_FLAT      301
@@ -63,7 +74,7 @@
 #pragma endregion
 
 #pragma region TEX_PATH
-#define TEX_PATH_PLAYER_SMALL   L"assets\\test\\player_small_placeholder.png"
+#define TEX_PATH_PLAYER			L"assets\\player\\mario-player.png"
 #define TEX_PATH_ENEMIES		L"assets\\enemies\\enemies.png"
 #define TEX_PATH_WALKER         L"assets\\enemies\\walker.png"
 #define TEX_PATH_SHELL_WALKER   L"assets\\enemies\\shell_walker.png"

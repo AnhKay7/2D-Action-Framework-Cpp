@@ -3,7 +3,8 @@
 #include "Engine/Game.h"
 #include "Engine/Input.h"
 #include "Engine/Collision.h"
-#include "Game/AssetIDs.h"    
+#include "Game/AssetIDs.h"
+#include "Game/GameState.h"
 
 using namespace PlayerStats;
 
@@ -31,6 +32,17 @@ void CPlayer::ReadInput()
 
 void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
 {
+	if (dying)
+	{
+		UpdateDying(dt);
+		return;
+	}
+	if (transformTimer > 0)
+	{
+		UpdateTransform(dt);
+		return;
+	}
+
 	if (coyoteTimer > 0)     coyoteTimer -= dt;
 	if (jumpBufferTimer > 0) jumpBufferTimer -= dt;
 	if (invulnTimer > 0)     invulnTimer -= dt;
@@ -38,6 +50,12 @@ void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
 	CheckSensors(coObjects);
 	if (isOnGround)
 		stompChain = 0;
+	if (growPending && HasHeadroom(BIG_BBOX_H, coObjects))
+	{
+		growPending = false;
+		StartTransform(true);
+		return;
+	}
 	ReadInput();
 
 	UpdateHorizontal(dt);
@@ -49,9 +67,13 @@ void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
 	UpdateMeter(dt);
 	UpdateState();
 
+	drawBig = isBig;
+	animator.Play(GetAniId(drawBig));
+
 	if (y > fallLimitY)
 	{
-		Respawn();
+		Die(true);
+		return;
 	}
 
 	animator.Update(dt);
@@ -61,24 +83,12 @@ void CPlayer::Render()
 {
 	if (invulnTimer > 0 && ((int)(invulnTimer / 60)) % 2 == 0)
 		return;
-	animator.Render(x, y, nx < 0);
+	float drawY = drawBig ? y - BIG_SPRITE_OFFSET_Y : y;
+	animator.Render(x, drawY, nx > 0);
 }
 
 void CPlayer::SetState(int newState)
 {
-	if (newState == state)
-		return;
-
-	switch (newState)
-	{
-	case PLAYER_STATE_WALK: animator.Play(ID_ANI_PLAYER_WALK, false); break;
-	case PLAYER_STATE_RUN:  animator.Play(ID_ANI_PLAYER_RUN, false); break;
-	case PLAYER_STATE_SKID: animator.Play(ID_ANI_PLAYER_SKID, false); break;
-	case PLAYER_STATE_JUMP: animator.Play(ID_ANI_PLAYER_JUMP, false); break;
-	case PLAYER_STATE_FALL: animator.Play(ID_ANI_PLAYER_FALL, false); break;
-	default:                animator.Play(ID_ANI_PLAYER_IDLE, false); break;
-	}
-
 	CGameObject::SetState(newState);
 }
 
@@ -87,7 +97,7 @@ void CPlayer::GetBoundingBox(float& l, float& t, float& r, float& b)
 	l = x - BBOX_W / 2;
 	r = x + BBOX_W / 2;
 	b = y + FEET_OFFSET;
-	t = b - BBOX_H;
+	t = b - BBoxH();
 }
 
 void CPlayer::OnCollisionWith(CCollisionEvent* e)
@@ -271,35 +281,17 @@ void CPlayer::OnStompEnemy()
 {
 	vy = -STOMP_BOUNCE;
 	coyoteTimer = 0;
+	CGameState* gs = CGameState::Get();
 	if (stompChain < STOMP_POINTS_COUNT)
-		score += STOMP_POINTS[stompChain++];
+		gs->score += STOMP_POINTS[stompChain++];
 	else
+	{
+		gs->lives++;
 		DebugOut(L"1 UP\n");
-	DebugOut(L"Score: %d\n", score);
-}
-
-void CPlayer::Respawn()
-{
-	SetPosition(spawnX, spawnY);
-	vx = vy = 0;
-	meter = 0;
-	stompChain = 0;
-	invulnTimer = HURT_INVULN_TIME;
-}
-
-void CPlayer::Hurt()
-{
-	if (invulnTimer > 0)
-		return;
-	if (isBig)
-	{
-		isBig = false;
-		invulnTimer = HURT_INVULN_TIME;
-		DebugOut(L"[PLAYER] Hurt: to -> nho\n");
 	}
-	else
-	{
-		DebugOut(L"[PLAYER] Chet (tam thoi: ve diem xuat phat)\n");
-		Respawn();
-	}
+	DebugOut(L"Score: %d\n", gs->score);
+}
+void CPlayer::AddCoin()
+{
+	CGameState::Get()->coins++;
 }

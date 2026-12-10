@@ -42,6 +42,20 @@ namespace PlayerStats
     constexpr float HURT_INVULN_TIME = 1500.0f;     // ms bất tử sau khi bị thương
     constexpr int   STOMP_POINTS[] = { 100, 200, 400, 800, 1000, 2000, 4000, 8000 };
     constexpr int   STOMP_POINTS_COUNT = sizeof(STOMP_POINTS) / sizeof(STOMP_POINTS[0]);
+
+    // ----- Dạng to, biến hình -----
+    constexpr float BIG_BBOX_H = 26.0f;             // bbox dạng to (dạng nhỏ là BBOX_H = 14)
+    constexpr float BIG_SPRITE_OFFSET_Y = 8.0f;     // sprite 16x32 vẽ lùi lên 8 px để chân vẫn ở y + 8
+    constexpr float TRANSFORM_TIME = 600.0f;        // ms cả màn khựng lại khi biến to / thu nhỏ
+    constexpr float TRANSFORM_BLINK = 60.0f;        // ms đổi hình một lần trong lúc biến
+    constexpr int   EXTRA_GROW_POINTS = 1000;       // ăn vật phẩm to khi đã to
+
+    // ----- Chết -----
+    constexpr float DEATH_PAUSE = 500.0f;           // ms đứng hình trước khi nảy lên
+    constexpr float DEATH_JUMP_SPEED = 0.30f;       // vy lúc nảy lên
+    constexpr float DEATH_GRAVITY = 0.0006f;        // rơi chậm hơn bình thường cho dễ nhìn
+    constexpr float DEATH_TOTAL_TIME = 2500.0f;     // ms từ lúc chết tới lúc nạp lại màn
+    constexpr int   START_LIVES = 4;
 }
 
 #define PLAYER_START_X 40.0f

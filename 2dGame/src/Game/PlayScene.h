@@ -13,6 +13,8 @@ private:
     std::vector<CGameObject*> objects;
     CPlayer* player = nullptr;
     bool showBBox = false;
+    bool assetsLoaded = false;      
+    bool reloadPending = false;     
     std::vector<CGameObject*> pendingFront, pendingBack;
 
     void LoadAssets();                  
@@ -36,4 +38,5 @@ public:
     void Spawn(CGameObject* obj, bool behind = false);
     std::vector<CGameObject*>& GetObjects() { return objects; }
     float GetMapHeightPx() { return (float)map.GetHeightPx(); }
+    void OnPlayerDied();
 };
