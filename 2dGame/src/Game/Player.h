@@ -42,11 +42,25 @@ private:
     float spawnX = 0, spawnY = 0;
     float fallLimitY = 100000.0f;
 
-    int coins = 0;
 
-    float invulnTimer = 0;      // > 0: vừa bị thương, nhấp nháy, quái không làm đau
-    int   stompChain = 0;       // số quái đạp liên tiếp chưa chạm đất
-    int   score = 0;            // TẠM: GĐ7 chuyển sang CGameState
+    float invulnTimer = 0;      
+    int   stompChain = 0;    
+    // ----- Bước 19: dạng, biến hình, chết -----
+    bool  drawBig = false;          // đang VẼ hình dạng to (khác isBig trong lúc nhấp nháy biến hình)
+    bool  growPending = false;      // đã ăn vật phẩm, chờ trên đầu đủ chỗ mới biến to
+    float transformTimer = 0;       // > 0: đang biến hình, cả màn khựng
+    bool  transformToBig = false;
+    bool  dying = false;
+    float deathTimer = 0;           // ms tính từ lúc chết
+    bool  deathJumped = false;
+    bool  deathReported = false;    // đã báo PlayScene để nạp lại màn chưa
+
+    float BBoxH() { return isBig ? PlayerStats::BIG_BBOX_H : PlayerStats::BBOX_H; }
+    void  StartTransform(bool toBig);                                       
+    void  UpdateTransform(float dt);                                        
+    void  UpdateDying(float dt);                                            
+    bool  HasHeadroom(float height, std::vector<CGameObject*>* coObjects);  
+    int   GetAniId(bool big);                                                       
 
     void ReadInput();
     void CheckSensors(std::vector<CGameObject*>* coObjects);
@@ -77,21 +91,15 @@ public:
 
     int  IsBlock() override { return 0; }
     bool IsBig() { return isBig; }
-    void AddCoin() { coins++; }
-    int  GetCoins() { return coins; }
-    void Grow()
-    {
-        if (!isBig)
-        {
-            isBig = true;
-            DebugOut(L"[PLAYER] Grow\n");
-        }
-    }
-
-    int  GetScore() { return score; }
     bool IsInvulnerable() { return invulnTimer > 0; }
 
-    void OnStompEnemy();        // bạn viết
-    void Hurt();                // TẠM tới bước 19
-    void Respawn();
+    void OnStompEnemy();        
+    
+    void AddCoin();
+    void Grow();                      
+    void Hurt();                        
+    void Die(bool fellInPit = false);
+
+    bool IsDying() { return dying; }
+    bool FreezesWorld() { return dying || transformTimer > 0; }
 };

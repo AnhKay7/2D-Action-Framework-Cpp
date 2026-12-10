@@ -14,8 +14,11 @@
 #include "Game/BreakableBrick.h"
 #include "Game/Walker.h"
 #include "Game/ShellEnemy.h"
+#include "Game/GameState.h"
 
 #include <algorithm>
+
+struct FrameRectt { int l, t, w, h; };
 
 void AddStrip(int texId, int firstSpriteId, int firstFrame, int count,
 	int frameW, int frameH, int aniId, int frameTime, bool loop)
@@ -24,14 +27,29 @@ void AddStrip(int texId, int firstSpriteId, int firstFrame, int count,
 	if (tex == NULL)
 		return;
 	CAnimation* ani = new CAnimation(loop);
-
 	for (int i = 0; i < count; i++)
 	{
 		int cell = firstFrame + i;
 		CSprites::GetInstance()->Add(firstSpriteId + cell, frameW * cell, 0, frameW, frameH, tex);
 		ani->AddFrame(firstSpriteId + cell, frameTime);
 	}
+	CAnimations::GetInstance()->Add(aniId, ani);
+}
 
+void AddFrames(int texId, int firstSpriteId, std::initializer_list<FrameRectt> rects,
+	int aniId, int frameTime, bool loop)
+{
+	CTexture* tex = CTextures::GetInstance()->Get(texId);
+	if (tex == NULL)
+		return;
+	CAnimation* ani = new CAnimation(loop);
+	int i = 0;
+	for (const FrameRectt& r : rects)
+	{
+		int id = firstSpriteId + i++;
+		CSprites::GetInstance()->Add(id, r.l, r.t, r.w, r.h, tex);
+		ani->AddFrame(id, frameTime);
+	}
 	CAnimations::GetInstance()->Add(aniId, ani);
 }
 
@@ -56,13 +74,22 @@ void CPlayScene::LoadAssets()
 {
 	CTextures* texs = CTextures::GetInstance();
 
-	texs->Add(ID_TEX_PLAYER_SMALL, TEX_PATH_PLAYER_SMALL);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 0, 1, 16, 16, ID_ANI_PLAYER_IDLE, 100, true);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 1, 2, 16, 16, ID_ANI_PLAYER_WALK, 120, true);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 3, 2, 16, 16, ID_ANI_PLAYER_RUN, 60, true);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 5, 1, 16, 16, ID_ANI_PLAYER_SKID, 100, true);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 6, 1, 16, 16, ID_ANI_PLAYER_JUMP, 100, true);
-	AddStrip(ID_TEX_PLAYER_SMALL, ID_SPRITE_PLAYER_SMALL, 7, 1, 16, 16, ID_ANI_PLAYER_FALL, 100, true);
+	texs->Add(ID_TEX_PLAYER, TEX_PATH_PLAYER);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 0, { {1,16,16,16} }, ID_ANI_SMALL_PLAYER_IDLE, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 10, { {1,16,16,16}, {19,16,16,16} }, ID_ANI_SMALL_PLAYER_WALK, 120, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 20, { {55,16,16,16}, {73,16,16,16} }, ID_ANI_SMALL_PLAYER_RUN, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 30, { {37,16,16,16} }, ID_ANI_SMALL_PLAYER_JUMP, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 40, { {37,16,16,16} }, ID_ANI_SMALL_PLAYER_FALL, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 50, { {109,16,16,16} }, ID_ANI_SMALL_PLAYER_SKID, 100, true);
+
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 0, { {1,88,16,32} }, ID_ANI_BIG_PLAYER_IDLE, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 10, { {19,88,16,32}, {37,88,16,32} }, ID_ANI_BIG_PLAYER_WALK, 120, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 20, { {91,88,16,32}, {117,88,16,32}, {143,88,16,32} }, ID_ANI_BIG_PLAYER_RUN, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 30, { {73,88,16,32} }, ID_ANI_BIG_PLAYER_JUMP, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 40, { {37,88,16,32} }, ID_ANI_BIG_PLAYER_FALL, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 50, { {195,88,16,32} }, ID_ANI_BIG_PLAYER_SKID, 100, true);
+
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_DEATH, { {127,16,16,16} }, ID_ANI_PLAYER_DIE, 100, false);
 
 	texs->Add(ID_TEX_BRICK, TEX_PATH_BRICK);
 	texs->Add(ID_TEX_BBOX, TEX_PATH_BBOX);
@@ -127,7 +154,11 @@ void CPlayScene::Load()
 {
 	current = this;
 
-	LoadAssets();
+	if (!assetsLoaded)
+	{
+		LoadAssets();
+		assetsLoaded = true;
+	}
 
 	if (!map.Load(MAP_PATH_LEVEL1, ID_TEX_TILESET))
 		DebugOut(L"[ERROR] Khong nap duoc map, xem cac dong [MAP] o tren\n");
@@ -158,20 +189,37 @@ void CPlayScene::Update(float dt)
 	if (input->IsPressed(VK_F1))
 		showBBox = !showBBox;
 
-	for (CGameObject* obj : objects)
+	if (player != nullptr && player->FreezesWorld())
 	{
-		obj->Update(dt, &objects);
+		// Biến hình hoặc đang chết: cả màn đứng yên, chỉ player chạy
+		player->Update(dt, &objects);
+	}
+	else
+	{
+		for (CGameObject* obj : objects)
+		{
+			obj->Update(dt, &objects);
+		}
+		FlushSpawned();
+		PurgeDeletedObjects();
 	}
 
-	FlushSpawned();
+	if (player != nullptr && !player->IsDying())
+		camera.Update(dt);
 
-	PurgeDeletedObjects();
+	if (reloadPending)
+	{
+		reloadPending = false;
+		Unload();
+		Load();
+		return;
+	}
 
-	camera.Update(dt);
-
+	CGameState* gs = CGameState::Get();
 	if (player != nullptr)
-		DebugOutTitle(L"state=%d  vx=%.3f  vy=%.3f  meter=%.2f  ground=%d",
-			player->GetState(), player->GetVx(), player->GetVy(), player->GetMeter(), player->IsOnGround());
+		DebugOutTitle(L"lives=%d  score=%d  coins=%d  state=%d  vx=%.3f  vy=%.3f  meter=%.2f",
+			gs->lives, gs->score, gs->coins,
+			player->GetState(), player->GetVx(), player->GetVy(), player->GetMeter());
 }
 
 void CPlayScene::Render()
@@ -198,7 +246,8 @@ void CPlayScene::Unload()
 	pendingBack.clear();
 	player = nullptr;
 	camera.Follow(nullptr);
-	current = nullptr;
+	if (current == this)
+		current = nullptr;
 }
 
 #define MAX_MERGE_TILES 16
@@ -298,9 +347,9 @@ CPlayScene* CPlayScene::current = nullptr;
 
 void CPlayScene::Spawn(CGameObject* obj, bool behind)
 {
-	if (behind) 
+	if (behind)
 		pendingFront.push_back(obj);
-	else        
+	else
 		pendingBack.push_back(obj);
 }
 
@@ -310,4 +359,17 @@ void CPlayScene::FlushSpawned()
 	objects.insert(objects.end(), pendingBack.begin(), pendingBack.end());
 	pendingFront.clear();
 	pendingBack.clear();
+}
+
+void CPlayScene::OnPlayerDied()
+{
+	CGameState* gs = CGameState::Get();
+	gs->lives--;
+	DebugOut(L"[GAME] Mat mot mang, con %d\n", gs->lives);
+	if (gs->lives <= 0)
+	{
+		DebugOut(L"[GAME] GAME OVER, choi lai tu dau\n");   // GĐ8: chuyển sang cảnh Game Over
+		gs->ResetForNewGame();
+	}
+	reloadPending = true;     // không Unload ngay: đang ở giữa vòng Update
 }

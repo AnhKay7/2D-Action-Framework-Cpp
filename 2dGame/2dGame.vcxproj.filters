@@ -96,6 +96,9 @@
     <ClCompile Include="src\Game\Enemy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Game\PlayerLife.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Engine\Debug.h">
@@ -194,6 +197,9 @@
     <ClInclude Include="src\Game\Enemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\Game\GameState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -236,6 +242,9 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="assets\enemies\enemies.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\player\mario-player.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

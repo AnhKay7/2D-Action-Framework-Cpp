@@ -163,6 +163,7 @@
     <ClCompile Include="src\Engine\Sprite.cpp" />
     <ClCompile Include="src\Engine\Game.cpp" />
     <ClCompile Include="src\Engine\Debug.cpp" />
+    <ClCompile Include="src\Game\PlayerLife.cpp" />
     <ClCompile Include="src\Game\PlayScene.cpp" />
     <ClCompile Include="src\Game\QuestionBlock.cpp" />
     <ClCompile Include="src\Game\ShellEnemy.cpp" />
@@ -185,6 +186,7 @@
     <ClInclude Include="src\Game\CoinPop.h" />
     <ClInclude Include="src\Game\Collider.h" />
     <ClInclude Include="src\Game\Enemy.h" />
+    <ClInclude Include="src\Game\GameState.h" />
     <ClInclude Include="src\Game\GrowItem.h" />
     <ClInclude Include="src\Game\Player.h" />
     <ClInclude Include="src\Engine\GameObject.h" />
@@ -220,6 +222,7 @@
     <Image Include="assets\enemies\shell.png" />
     <Image Include="assets\enemies\shell_walker.png" />
     <Image Include="assets\enemies\walker.png" />
+    <Image Include="assets\player\mario-player.png" />
     <Image Include="assets\tiles\brick.png" />
     <Image Include="assets\tiles\Stage_Tiles_Plains1.png" />
     <Image Include="assets\tiles\tileset_placeholder.png" />
