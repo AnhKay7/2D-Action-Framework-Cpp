@@ -1,7 +1,7 @@
 #include "Sprite.h"
 #include "Game.h"
 
-CSprite::CSprite(int id, int left, int top, int width, int height, CTexture* tex)
+CSprite::CSprite(int id, int left, int top, int width, int height, CTexture* tex, int offsetX, bool mirror)
 {
 	this->id = id;
 	this->left = left;
@@ -9,9 +9,13 @@ CSprite::CSprite(int id, int left, int top, int width, int height, CTexture* tex
 	this->width = width;
 	this->height = height;
 	texture = tex;
+	this->offsetX = offsetX;
+	this->mirror = mirror;
 }
 
 void CSprite::Draw(float x, float y, bool flipX)
 {
-	CGame::GetInstance()->DrawRegion(x, y, texture, left, top, width, height, flipX);
+	bool flip = (flipX != mirror);
+	float dx = flip ? -offsetX : offsetX;
+    CGame::GetInstance()->DrawRegion(x + dx, y, texture, left, top, width, height, flip);
 }

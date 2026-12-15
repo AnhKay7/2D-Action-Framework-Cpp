@@ -4,6 +4,7 @@
 #include "Game/Player.h"
 #include "Game/CoinPop.h"
 #include "Game/GrowItem.h"
+#include "Game/FlightItem.h"
 
 CQuestionBlock::CQuestionBlock(float x, float y, BlockContent content)
     : CBlock(x, y), content(content)
@@ -42,8 +43,17 @@ void CQuestionBlock::SpawnContent(CGameObject* by)
     }
     if (content == BlockContent::Power)
     {
-        CGrowItem* obj = new CGrowItem(x, y);
-        CPlayScene::current->Spawn(obj, true);
+        CPlayer* p = dynamic_cast<CPlayer*>(by);
+        if (p != nullptr) {
+            if (p->IsBig()) {
+                CFlightItem* obj = new CFlightItem(x, y);
+                CPlayScene::current->Spawn(obj, true);
+            }
+            else {
+                CGrowItem* obj = new CGrowItem(x, y);
+                CPlayScene::current->Spawn(obj, true);
+            }
+        }
     }
 
     SetState(QBLOCK_STATE_EMPTY);

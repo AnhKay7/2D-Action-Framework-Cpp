@@ -1,7 +1,9 @@
 #pragma once
 
 // ===== Texture =====
-#define ID_TEX_PLAYER         10
+#define ID_TEX_PLAYER				10
+#define ID_TEX_PLAYER_TAIL          11
+#define ID_TEX_FLIGHT_ITEM          30
 #define ID_TEX_WALKER               20
 #define ID_TEX_SHELL_WALKER         21
 #define ID_TEX_SHELL                22
@@ -16,9 +18,11 @@
 #define ID_SPRITE_PLAYER_SMALL		10000
 #define ID_SPRITE_PLAYER_BIG        11000
 #define ID_SPRITE_PLAYER_DEATH      12000
+#define ID_SPRITE_PLAYER_TAIL       13000
 #define ID_SPRITE_WALKER            20000
 #define ID_SPRITE_SHELL_WALKER      21000
 #define ID_SPRITE_SHELL             22000
+#define ID_SPRITE_FLIGHT_ITEM       30000
 #define ID_SPRITE_BRICK             50000
 // ===== Sprite cắt từ tileset: ID = ID_SPRITE_TILE_BASE + số ô =====
 #define ID_SPRITE_TILE_BASE     60000
@@ -54,6 +58,16 @@
 #define ID_ANI_BIG_PLAYER_FALL			111
 
 #define ID_ANI_PLAYER_DIE				112
+
+#define ID_ANI_TAIL_PLAYER_IDLE			120
+#define ID_ANI_TAIL_PLAYER_WALK			121
+#define ID_ANI_TAIL_PLAYER_RUN			122
+#define ID_ANI_TAIL_PLAYER_SKID			123
+#define ID_ANI_TAIL_PLAYER_JUMP			124
+#define ID_ANI_TAIL_PLAYER_FALL			125
+#define ID_ANI_TAIL_PLAYER_SWIPE		126
+#define ID_ANI_TAIL_PLAYER_GLIDE		127
+#define ID_ANI_TAIL_PLAYER_FLY			128
 // ===== ENEMY =====
 #define ID_ANI_WALKER_WALK      300
 #define ID_ANI_WALKER_FLAT      301
@@ -71,10 +85,13 @@
 #define ID_ANI_COIN_POP         204
 #define ID_ANI_GROW_ITEM        205
 #define ID_ANI_BRICK_PIECE      206
+#define ID_ANI_FLIGHT_ITEM      207
 #pragma endregion
 
 #pragma region TEX_PATH
 #define TEX_PATH_PLAYER			L"assets\\player\\mario-player.png"
+#define TEX_PATH_PLAYER_TAIL    L"assets\\player\\player_tail.png"
+#define TEX_PATH_FLIGHT_ITEM    L"assets\\test\\flight_item_placeholder.png"
 #define TEX_PATH_ENEMIES		L"assets\\enemies\\enemies.png"
 #define TEX_PATH_WALKER         L"assets\\enemies\\walker.png"
 #define TEX_PATH_SHELL_WALKER   L"assets\\enemies\\shell_walker.png"

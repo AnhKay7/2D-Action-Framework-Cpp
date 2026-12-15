@@ -28,6 +28,7 @@ void CPlayer::ReadInput()
 	in.jumpPressed = input->IsPressed(KEY_JUMP);
 	in.jumpHeld = input->IsHeld(KEY_JUMP);
 	in.runHeld = input->IsHeld(KEY_RUN);
+	in.runPressed = input->IsPressed(KEY_RUN);
 }
 
 void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
@@ -46,29 +47,48 @@ void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
 	if (coyoteTimer > 0)     coyoteTimer -= dt;
 	if (jumpBufferTimer > 0) jumpBufferTimer -= dt;
 	if (invulnTimer > 0)     invulnTimer -= dt;
+	if (swipeTimer > 0)      swipeTimer -= dt;
+	if (glideTimer > 0)      glideTimer -= dt;
+	if (flyTimer > 0)        flyTimer -= dt;
+	if (flapTimer > 0)       flapTimer -= dt;
 
 	CheckSensors(coObjects);
 	if (isOnGround)
 		stompChain = 0;
-	if (growPending && HasHeadroom(BIG_BBOX_H, coObjects))
+	if (pendingForm >= 0 && HasHeadroom(BIG_BBOX_H, coObjects))
 	{
-		growPending = false;
-		StartTransform(true);
+		int newForm = pendingForm;
+		pendingForm = -1;
+		StartTransform(newForm);
 		return;
 	}
 	ReadInput();
+	if (CInput::GetInstance()->IsPressed('T')) GainTail();
 
 	UpdateHorizontal(dt);
 	UpdateVertical(dt);
+	UpdateFlight(dt);
 
 	CCollision::Process(this, dt, coObjects);
+
+	float bl, bt, br, bb;
+	GetBoundingBox(bl, bt, br, bb);
+	if (bt < 0)
+	{
+		y -= bt;
+		if (vy < 0) vy = 0;
+	}
+
+	UpdateTailSwipe(coObjects);
 	CheckTouches(coObjects);
 
 	UpdateMeter(dt);
+	if (flyTimer > 0)
+		meter = METER_MAX;
 	UpdateState();
 
-	drawBig = isBig;
-	animator.Play(GetAniId(drawBig));
+	drawForm = form;
+	animator.Play(GetAniId(drawForm));
 
 	if (y > fallLimitY)
 	{
@@ -83,8 +103,10 @@ void CPlayer::Render()
 {
 	if (invulnTimer > 0 && ((int)(invulnTimer / 60)) % 2 == 0)
 		return;
-	float drawY = drawBig ? y - BIG_SPRITE_OFFSET_Y : y;
-	animator.Render(x, drawY, nx > 0);
+	float drawX = x, drawY = y;
+	if (drawForm != FORM_SMALL)
+		drawY -= BIG_SPRITE_OFFSET_Y;
+	animator.Render(drawX, drawY, nx > 0);
 }
 
 void CPlayer::SetState(int newState)
@@ -221,6 +243,9 @@ void CPlayer::UpdateMeter(float dt)
 
 void CPlayer::UpdateState()
 {
+	if (UpdateTailState())
+		return;
+
 	if (!IsOnGround() || vy < 0) 
 	{
 		if (vy < 0)

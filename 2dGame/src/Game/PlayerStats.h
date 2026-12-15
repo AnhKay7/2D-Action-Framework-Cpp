@@ -56,6 +56,20 @@ namespace PlayerStats
     constexpr float DEATH_GRAVITY = 0.0006f;        // rơi chậm hơn bình thường cho dễ nhìn
     constexpr float DEATH_TOTAL_TIME = 2500.0f;     // ms từ lúc chết tới lúc nạp lại màn
     constexpr int   START_LIVES = 4;
+
+    // ----- Dạng đuôi (bước 20) -----
+    constexpr float TAIL_SWIPE_TIME = 280.0f;       // ms một lần quẫy (khoảng 17 frame)
+    constexpr float TAIL_REACH = 14.0f;             // hitbox đuôi: từ tâm ra mỗi bên 14 px (thân 6 + đuôi 8)
+    constexpr float TAIL_HIT_TOP = 14.0f;           // hitbox cao từ chân lên 14 px...
+    constexpr float TAIL_HIT_BOTTOM = 4.0f;         // ...tới chân lên 4 px (không chạm đất dưới chân)
+    constexpr int   TAIL_KILL_POINTS = 100;
+
+    // ----- Lượn, bay -----
+    constexpr float GLIDE_TIME = 250.0f;            // ms rơi chậm sau mỗi lần bấm nhảy
+    constexpr float GLIDE_FALL_SPEED = 0.06f;       // (1.0) tốc độ rơi tối đa khi lượn
+    constexpr float FLY_TIME = 4000.0f;             // ms được bay kể từ lúc cất cánh
+    constexpr float FLAP_TIME = 160.0f;             // ms bay lên sau mỗi lần bấm nhảy
+    constexpr float FLY_RISE_SPEED = 0.09f;         // (1.5) tốc độ bay lên khi vỗ
 }
 
 #define PLAYER_START_X 40.0f

@@ -11,9 +11,9 @@ CSprites* CSprites::GetInstance()
 	return instance;
 }
 
-void CSprites::Add(int id, int left, int top, int width, int height, CTexture* tex)
+void CSprites::Add(int id, int left, int top, int width, int height, CTexture* tex, int offsetX, bool mirror)
 {
-	CSprite* newSprite = new CSprite(id, left, top, width, height, tex);
+	CSprite* newSprite = new CSprite(id, left, top, width, height, tex, offsetX, mirror);
 	
 	if (sprites.count(id))
 		delete sprites[id];

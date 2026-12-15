@@ -6,45 +6,77 @@
 
 using namespace PlayerStats;
 
-void CPlayer::StartTransform(bool toBig)
+void CPlayer::StartTransform(int toForm)
 {
-    transformToBig = toBig;
-    isBig = toBig;
+    transformFrom = form;
+    transformTo = toForm;
+    form = toForm;
     transformTimer = TRANSFORM_TIME;
-    DebugOut(L"[PLAYER] Bien hinh: %s\n", toBig ? L"nho -> to" : L"to -> nho");
+    swipeTimer = glideTimer = flapTimer = 0;
+    DebugOut(L"[PLAYER] Bien hinh: %d -> %d\n", transformFrom, transformTo);
 }
 
-int CPlayer::GetAniId(bool big)
+int CPlayer::GetAniId(int drawnForm)
 {
+    bool big = drawnForm == FORM_BIG;
+    bool tail = drawnForm == FORM_TAIL;
     if (dying)
         return ID_ANI_PLAYER_DIE;
     switch (state)
     {
-    case PLAYER_STATE_IDLE: 
-        if (big)
+    case PLAYER_STATE_IDLE:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_IDLE;
+        else if (big)
             return ID_ANI_BIG_PLAYER_IDLE;
         else return ID_ANI_SMALL_PLAYER_IDLE;
     case PLAYER_STATE_RUN: 
-        if (big)
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_RUN;
+        else if (big)
             return ID_ANI_BIG_PLAYER_RUN;
         else return ID_ANI_SMALL_PLAYER_RUN;
     case PLAYER_STATE_JUMP: 
-        if (big)
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_JUMP;
+        else if (big)
             return ID_ANI_BIG_PLAYER_JUMP;
         else return ID_ANI_SMALL_PLAYER_JUMP;
     case PLAYER_STATE_WALK: 
-        if (big)
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_WALK;
+        else if (big)
             return ID_ANI_BIG_PLAYER_WALK;
         else return ID_ANI_SMALL_PLAYER_WALK;
     case PLAYER_STATE_SKID: 
-        if (big)
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_SKID;
+        else if (big)
             return ID_ANI_BIG_PLAYER_SKID;
         else return ID_ANI_SMALL_PLAYER_SKID;
-    case PLAYER_STATE_FALL: 
-        if (big)
+    case PLAYER_STATE_FALL:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_FALL;
+        else if (big)
             return ID_ANI_BIG_PLAYER_FALL;
         else return ID_ANI_SMALL_PLAYER_FALL;
+    case PLAYER_STATE_TAIL_SWIPE:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_SWIPE;
+        else
+            return ID_ANI_BIG_PLAYER_IDLE;
+    case PLAYER_STATE_GLIDE:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_GLIDE;
+        else
+            return ID_ANI_BIG_PLAYER_FALL;
+    case PLAYER_STATE_FLY:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_FLY;
+        else
+            return ID_ANI_BIG_PLAYER_FALL;
     }
+
     return ID_ANI_SMALL_PLAYER_IDLE;
 }
 
@@ -68,18 +100,23 @@ void CPlayer::Grow()
 {
     if (dying)
         return;
-    if (isBig || growPending)
+    if (form != FORM_SMALL || pendingForm >= 0)
+    {
         CGameState::Get()->score += EXTRA_GROW_POINTS;
-    else 
-        growPending = true;
+        DebugOut(L"[PLAYER] +%d diem\n", EXTRA_GROW_POINTS);
+        return;
+    }
+    pendingForm = FORM_BIG;
 }
 
 void CPlayer::Hurt()
 {
     if (dying || transformTimer > 0 || invulnTimer > 0)
         return;
-    if (isBig)
-        StartTransform(false);
+    if (form == FORM_TAIL)
+        StartTransform(FORM_BIG);
+    else if (form == FORM_BIG)
+        StartTransform(FORM_SMALL);
     else
         Die();
 }
@@ -90,16 +127,16 @@ void CPlayer::UpdateTransform(float dt)
     if (transformTimer > 0)
     {
         bool phase = ((int)(transformTimer / TRANSFORM_BLINK)) % 2 == 0;
-        drawBig = phase ? transformToBig : !transformToBig;
+        drawForm = phase ? transformFrom : form;
     }
     else {
         transformTimer = 0;
-        drawBig = isBig;
-        if (!transformToBig)
+        drawForm = form;
+        if (transformTo < transformFrom)
             invulnTimer = HURT_INVULN_TIME;
     }
 
-    animator.Play(GetAniId(drawBig));
+    animator.Play(GetAniId(drawForm));
 }
 
 void CPlayer::Die(bool fellInPit)
@@ -110,11 +147,13 @@ void CPlayer::Die(bool fellInPit)
     deathTimer = 0;
     deathReported = false;
     deathJumped = fellInPit;
-    isBig = drawBig = growPending = false;
+    form = drawForm = FORM_SMALL;
+    pendingForm = -1;
+    swipeTimer = glideTimer = flyTimer = flapTimer = 0;
     vx = vy = 0;
     invulnTimer = transformTimer = 0;
     animator.Play(ID_ANI_PLAYER_DIE, true);
-    DebugOut(L"[PLAYER] DIE!");
+    DebugOut(L"[PLAYER] DIE!\n");
 }
 
 void CPlayer::UpdateDying(float dt)

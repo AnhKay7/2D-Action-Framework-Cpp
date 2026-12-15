@@ -99,6 +99,12 @@
     <ClCompile Include="src\Game\PlayerLife.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Game\PlayerTail.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\FlightItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Engine\Debug.h">
@@ -200,6 +206,9 @@
     <ClInclude Include="src\Game\GameState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\Game\FlightItem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -245,6 +254,12 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="assets\player\mario-player.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\player\player_big.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\player\player_tail.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
