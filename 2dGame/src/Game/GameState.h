@@ -13,7 +13,7 @@ public:
 
     static CGameState* Get()
     {
-        static CGameState instance;     // tạo lần đầu gọi, sống tới khi tắt game
+        static CGameState instance;
         return &instance;
     }
 

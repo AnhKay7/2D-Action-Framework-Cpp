@@ -18,7 +18,7 @@
 
 #include <algorithm>
 
-struct FrameRectt { int l, t, w, h; };
+struct FrameRectt { int l, t, w, h; int ox = 0; bool mirror = false; };
 
 void AddStrip(int texId, int firstSpriteId, int firstFrame, int count,
 	int frameW, int frameH, int aniId, int frameTime, bool loop)
@@ -47,7 +47,7 @@ void AddFrames(int texId, int firstSpriteId, std::initializer_list<FrameRectt> r
 	for (const FrameRectt& r : rects)
 	{
 		int id = firstSpriteId + i++;
-		CSprites::GetInstance()->Add(id, r.l, r.t, r.w, r.h, tex);
+		CSprites::GetInstance()->Add(id, r.l, r.t, r.w, r.h, tex, r.ox, r.mirror);
 		ani->AddFrame(id, frameTime);
 	}
 	CAnimations::GetInstance()->Add(aniId, ani);
@@ -70,26 +70,57 @@ static void AddTileAnim(int texId, int spriteBase, int aniId, std::initializer_l
 	CAnimations::GetInstance()->Add(aniId, ani);
 }
 
+void LoadPlayerSmall() 
+{
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 0, { { 1,16,16,16 } }, ID_ANI_SMALL_PLAYER_IDLE, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 10, { { 1,16,16,16 },{ 19,16,16,16 } }, ID_ANI_SMALL_PLAYER_WALK, 120, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 20, { { 55,16,16,16 },{ 73,16,16,16 } }, ID_ANI_SMALL_PLAYER_RUN, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 30, { { 37,16,16,16 } }, ID_ANI_SMALL_PLAYER_JUMP, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 40, { { 37,16,16,16 } }, ID_ANI_SMALL_PLAYER_FALL, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 50, { { 109,16,16,16 } }, ID_ANI_SMALL_PLAYER_SKID, 100, true);
+}
+void LoadPlayerBig() 
+{
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 0, { { 1,88,16,32 } }, ID_ANI_BIG_PLAYER_IDLE, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 10, { { 19,88,16,32 },{ 37,88,16,32 } }, ID_ANI_BIG_PLAYER_WALK, 120, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 20, { { 91,88,16,32 },{ 117,88,16,32 },{ 143,88,16,32 } }, ID_ANI_BIG_PLAYER_RUN, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 30, { { 73,88,16,32 } }, ID_ANI_BIG_PLAYER_JUMP, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 40, { { 37,88,16,32 } }, ID_ANI_BIG_PLAYER_FALL, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 50, { { 195,88,16,32 } }, ID_ANI_BIG_PLAYER_SKID, 100, true);
+}
+void LoadPlayerTail()
+{
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 0, { { 1,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_IDLE, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 10, { { 27,346,24,32,4 },{ 53,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_WALK, 120, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 20, { { 183,346,24,32,4 },{ 209,346,24,32,4 },{ 235,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_RUN, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 30, { { 339,346,16,32 } }, ID_ANI_TAIL_PLAYER_SKID, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 40, { { 157,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_JUMP, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 50, { { 131,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_FALL, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 60, { { 105,346,24,32,4 },{ 131,346,24,32,4 },{ 157,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_GLIDE, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 70, { { 261,346,24,32,4 },{ 287,346,24,32,4 },{ 313,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_FLY, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 80,
+		{ { 375,346,24,32,4 },           
+		  { 357,346,16,32 },             
+		  { 375,346,24,32,4,true },      
+		  { 401,346,16,32 } },          
+		ID_ANI_TAIL_PLAYER_SWIPE, 70, true);
+}
+void LoadPlayerAssets()
+{
+	LoadPlayerSmall();
+	LoadPlayerBig();
+	LoadPlayerTail();
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_DEATH, { { 127,16,16,16 } }, ID_ANI_PLAYER_DIE, 100, false);
+}
 void CPlayScene::LoadAssets()
 {
 	CTextures* texs = CTextures::GetInstance();
 
 	texs->Add(ID_TEX_PLAYER, TEX_PATH_PLAYER);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 0, { {1,16,16,16} }, ID_ANI_SMALL_PLAYER_IDLE, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 10, { {1,16,16,16}, {19,16,16,16} }, ID_ANI_SMALL_PLAYER_WALK, 120, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 20, { {55,16,16,16}, {73,16,16,16} }, ID_ANI_SMALL_PLAYER_RUN, 60, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 30, { {37,16,16,16} }, ID_ANI_SMALL_PLAYER_JUMP, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 40, { {37,16,16,16} }, ID_ANI_SMALL_PLAYER_FALL, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_SMALL + 50, { {109,16,16,16} }, ID_ANI_SMALL_PLAYER_SKID, 100, true);
+	LoadPlayerAssets();
 
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 0, { {1,88,16,32} }, ID_ANI_BIG_PLAYER_IDLE, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 10, { {19,88,16,32}, {37,88,16,32} }, ID_ANI_BIG_PLAYER_WALK, 120, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 20, { {91,88,16,32}, {117,88,16,32}, {143,88,16,32} }, ID_ANI_BIG_PLAYER_RUN, 60, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 30, { {73,88,16,32} }, ID_ANI_BIG_PLAYER_JUMP, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 40, { {37,88,16,32} }, ID_ANI_BIG_PLAYER_FALL, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 50, { {195,88,16,32} }, ID_ANI_BIG_PLAYER_SKID, 100, true);
-
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_DEATH, { {127,16,16,16} }, ID_ANI_PLAYER_DIE, 100, false);
+	texs->Add(ID_TEX_FLIGHT_ITEM, TEX_PATH_FLIGHT_ITEM);
+	AddStrip(ID_TEX_FLIGHT_ITEM, ID_SPRITE_FLIGHT_ITEM, 0, 1, 16, 16, ID_ANI_FLIGHT_ITEM, 100, true);
 
 	texs->Add(ID_TEX_BRICK, TEX_PATH_BRICK);
 	texs->Add(ID_TEX_BBOX, TEX_PATH_BBOX);
@@ -217,9 +248,10 @@ void CPlayScene::Update(float dt)
 
 	CGameState* gs = CGameState::Get();
 	if (player != nullptr)
-		DebugOutTitle(L"lives=%d  score=%d  coins=%d  state=%d  vx=%.3f  vy=%.3f  meter=%.2f",
-			gs->lives, gs->score, gs->coins,
-			player->GetState(), player->GetVx(), player->GetVy(), player->GetMeter());
+		DebugOutTitle(L"lives=%d  score=%d  coins=%d  form=%d  state=%d  vx=%.3f  vy=%.3f  meter=%.2f  fly=%.0f",
+			gs->lives, gs->score, gs->coins, player->GetForm(),
+			player->GetState(), player->GetVx(), player->GetVy(), player->GetMeter(), player->GetFlyTimer());
+
 }
 
 void CPlayScene::Render()
