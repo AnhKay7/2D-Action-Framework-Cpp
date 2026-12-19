@@ -13,6 +13,7 @@
 #define PLAYER_STATE_TAIL_SWIPE 600
 #define PLAYER_STATE_GLIDE      700
 #define PLAYER_STATE_FLY        800
+#define PLAYER_STATE_FLAP       900
 
 #define FORM_SMALL 0
 #define FORM_BIG   1

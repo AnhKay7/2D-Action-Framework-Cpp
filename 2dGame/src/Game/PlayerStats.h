@@ -65,10 +65,10 @@ namespace PlayerStats
     constexpr int   TAIL_KILL_POINTS = 100;
 
     // ----- Lượn, bay -----
-    constexpr float GLIDE_TIME = 250.0f;            // ms rơi chậm sau mỗi lần bấm nhảy
+    constexpr float GLIDE_TIME = 240.0f;            // ms rơi chậm sau mỗi lần bấm nhảy
     constexpr float GLIDE_FALL_SPEED = 0.06f;       // (1.0) tốc độ rơi tối đa khi lượn
     constexpr float FLY_TIME = 4000.0f;             // ms được bay kể từ lúc cất cánh
-    constexpr float FLAP_TIME = 160.0f;             // ms bay lên sau mỗi lần bấm nhảy
+    constexpr float FLAP_TIME = 240.f;             // ms bay lên sau mỗi lần bấm nhảy
     constexpr float FLY_RISE_SPEED = 0.09f;         // (1.5) tốc độ bay lên khi vỗ
 }
 

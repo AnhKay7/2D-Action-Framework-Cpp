@@ -227,7 +227,6 @@
     <Image Include="assets\enemies\walker.png" />
     <Image Include="assets\player\mario-player.png" />
     <Image Include="assets\player\player_big.png" />
-    <Image Include="assets\player\player_tail.png" />
     <Image Include="assets\tiles\brick.png" />
     <Image Include="assets\tiles\Stage_Tiles_Plains1.png" />
     <Image Include="assets\tiles\tileset_placeholder.png" />
