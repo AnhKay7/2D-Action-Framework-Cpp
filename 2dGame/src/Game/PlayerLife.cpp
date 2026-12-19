@@ -71,10 +71,16 @@ int CPlayer::GetAniId(int drawnForm)
         else
             return ID_ANI_BIG_PLAYER_FALL;
     case PLAYER_STATE_FLY:
-        if (tail)
+        if (tail) 
             return ID_ANI_TAIL_PLAYER_FLY;
         else
             return ID_ANI_BIG_PLAYER_FALL;
+    case PLAYER_STATE_FLAP:
+        if (tail)
+            return ID_ANI_TAIL_PLAYER_FLAP;
+        else
+            return ID_ANI_BIG_PLAYER_FALL;
+
     }
 
     return ID_ANI_SMALL_PLAYER_IDLE;

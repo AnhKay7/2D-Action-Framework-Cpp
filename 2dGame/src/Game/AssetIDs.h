@@ -2,7 +2,6 @@
 
 // ===== Texture =====
 #define ID_TEX_PLAYER				10
-#define ID_TEX_PLAYER_TAIL          11
 #define ID_TEX_FLIGHT_ITEM          30
 #define ID_TEX_WALKER               20
 #define ID_TEX_SHELL_WALKER         21
@@ -68,6 +67,7 @@
 #define ID_ANI_TAIL_PLAYER_SWIPE		126
 #define ID_ANI_TAIL_PLAYER_GLIDE		127
 #define ID_ANI_TAIL_PLAYER_FLY			128
+#define ID_ANI_TAIL_PLAYER_FLAP			129
 // ===== ENEMY =====
 #define ID_ANI_WALKER_WALK      300
 #define ID_ANI_WALKER_FLAT      301
@@ -90,7 +90,6 @@
 
 #pragma region TEX_PATH
 #define TEX_PATH_PLAYER			L"assets\\player\\mario-player.png"
-#define TEX_PATH_PLAYER_TAIL    L"assets\\player\\player_tail.png"
 #define TEX_PATH_FLIGHT_ITEM    L"assets\\test\\flight_item_placeholder.png"
 #define TEX_PATH_ENEMIES		L"assets\\enemies\\enemies.png"
 #define TEX_PATH_WALKER         L"assets\\enemies\\walker.png"

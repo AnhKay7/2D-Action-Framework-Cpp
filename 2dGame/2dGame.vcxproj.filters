@@ -259,8 +259,5 @@
     <Image Include="assets\player\player_big.png">
       <Filter>Resource Files</Filter>
     </Image>
-    <Image Include="assets\player\player_tail.png">
-      <Filter>Resource Files</Filter>
-    </Image>
   </ItemGroup>
 </Project>
