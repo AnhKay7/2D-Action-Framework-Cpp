@@ -15,7 +15,7 @@
 #include "Game/Walker.h"
 #include "Game/ShellEnemy.h"
 #include "Game/GameState.h"
-
+#include "Game/PiranhaPlant.h"
 #include <algorithm>
 
 struct FrameRectt { int l, t, w, h; int ox = 0; bool mirror = false; };
@@ -86,7 +86,8 @@ void LoadPlayerBig()
 	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 20, { { 91,88,16,32 },{ 117,88,16,32 },{ 143,88,16,32 } }, ID_ANI_BIG_PLAYER_RUN, 60, true);
 	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 30, { { 73,88,16,32 } }, ID_ANI_BIG_PLAYER_JUMP, 100, true);
 	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 40, { { 37,88,16,32 } }, ID_ANI_BIG_PLAYER_FALL, 100, true);
-	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 50, { { 195,88,16,32 } }, ID_ANI_BIG_PLAYER_SKID, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 50, { { 195,88,16,32} }, ID_ANI_BIG_PLAYER_SKID, 100, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_BIG + 60, { { 55,88,16,32 } }, ID_ANI_BIG_PLAYER_CROUCH, 100, true);
 }
 void LoadPlayerTail()
 {
@@ -106,6 +107,7 @@ void LoadPlayerTail()
 		ID_ANI_TAIL_PLAYER_SWIPE, 70, true);
 	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 90,
 		{ { 313,346,24,32,4 },{ 287,346,24,32,4 },{ 261,346,24,32,4 },{ 287,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_FLAP, 60, true);
+	AddFrames(ID_TEX_PLAYER, ID_SPRITE_PLAYER_TAIL + 100, { { 79,346,24,32,4 } }, ID_ANI_TAIL_PLAYER_CROUCH, 100, true);
 }
 void LoadPlayerAssets()
 {
@@ -121,8 +123,11 @@ void CPlayScene::LoadAssets()
 	texs->Add(ID_TEX_PLAYER, TEX_PATH_PLAYER);
 	LoadPlayerAssets();
 
-	texs->Add(ID_TEX_FLIGHT_ITEM, TEX_PATH_FLIGHT_ITEM);
-	AddStrip(ID_TEX_FLIGHT_ITEM, ID_SPRITE_FLIGHT_ITEM, 0, 1, 16, 16, ID_ANI_FLIGHT_ITEM, 100, true);
+	texs->Add(ID_TEX_ITEMS, TEX_PATH_ITEMS);
+	AddFrames(ID_TEX_ITEMS, ID_SPRITE_GROW_ITEM, { { 300, 189, 16 ,16 } }, ID_ANI_GROW_ITEM, 100, true);
+	AddFrames(ID_TEX_ITEMS, ID_SPRITE_FLIGHT_ITEM, { { 300, 207, 16 ,16 } }, ID_ANI_FLIGHT_ITEM, 100, true);
+	AddFrames(ID_TEX_ITEMS, ID_SPRITE_1UP_ITEM, { { 318, 189, 16, 16 } }, ID_ANI_1UP_ITEM, 100, true);
+
 
 	texs->Add(ID_TEX_BRICK, TEX_PATH_BRICK);
 	texs->Add(ID_TEX_BBOX, TEX_PATH_BBOX);
@@ -133,7 +138,6 @@ void CPlayScene::LoadAssets()
 	AddTileAnim(ID_TEX_STAGE_TILES, ID_SPRITE_STAGE_BASE, ID_ANI_BRICK, { TILE_BRICK }, 100);
 	AddTileAnim(ID_TEX_STAGE_TILES, ID_SPRITE_STAGE_BASE, ID_ANI_COIN, { TILE_COIN_1, TILE_COIN_2, TILE_COIN_3, TILE_COIN_2 }, 120);
 	AddTileAnim(ID_TEX_STAGE_TILES, ID_SPRITE_STAGE_BASE, ID_ANI_COIN_POP, { TILE_COIN_1, TILE_COIN_2, TILE_COIN_3, TILE_COIN_2 }, 50);
-	AddTileAnim(ID_TEX_STAGE_TILES, ID_SPRITE_STAGE_BASE, ID_ANI_GROW_ITEM, { TILE_GROW_ITEM }, 100);
 
 	CTexture* st = texs->Get(ID_TEX_STAGE_TILES);
 	if (st != NULL)
@@ -162,6 +166,9 @@ void CPlayScene::LoadAssets()
 	AddStrip(ID_TEX_SHELL, ID_SPRITE_SHELL, 0, 2, 16, 16, ID_ANI_SHELL_WAKE, 120, true);   // nằm / ló chân xen kẽ
 	AddStrip(ID_TEX_SHELL, ID_SPRITE_SHELL, 2, 3, 16, 16, ID_ANI_SHELL_SPIN, 50, true);
 	AddStrip(ID_TEX_SHELL, ID_SPRITE_SHELL, 5, 1, 16, 16, ID_ANI_SHELL_KNOCK, 100, false);
+
+	texs->Add(ID_TEX_ENEMIES, TEX_PATH_ENEMIES);
+	AddFrames(ID_TEX_ITEMS, ID_SPRITE_FIREBALL, { { 568,120,8,8 },{ 582,120,8,8 } }, ID_ANI_FIREBALL, 80, true);
 }
 
 void CPlayScene::PurgeDeletedObjects()
@@ -352,6 +359,11 @@ void CPlayScene::SpawnObjects()
 			continue;
 		}
 
+		if (o.type == "Block1Up") {
+			objects.push_back(new CQuestionBlock(cx, cy, BlockContent::Extralife));
+			continue;
+		}
+
 		if (o.type == "BtnBrick" || o.type == "BreakableBrick")
 		{
 			objects.push_back(new CBreakableBrick(cx, cy));
@@ -373,6 +385,12 @@ void CPlayScene::SpawnObjects()
 			emy->SetTurnAtEdge(o.GetBool("TurnAtEdge"));
 			continue;
 		}
+		
+		if (o.type == "Piranha") {
+			objects.push_back(new CPiranhaPlant(cx, bottom));
+			continue;
+		}
+
 		DebugOut(L"[MAP] Chua ho tro Class '%S'\n", o.type.c_str());
 	}
 }

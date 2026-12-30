@@ -152,8 +152,10 @@
     <ClCompile Include="src\Game\Coin.cpp" />
     <ClCompile Include="src\Game\CoinPop.cpp" />
     <ClCompile Include="src\Game\Enemy.cpp" />
+    <ClCompile Include="src\Game\Fireball.cpp" />
     <ClCompile Include="src\Game\FlightItem.cpp" />
     <ClCompile Include="src\Game\GrowItem.cpp" />
+    <ClCompile Include="src\Game\PiranhaPlant.cpp" />
     <ClCompile Include="src\Game\Player.cpp" />
     <ClCompile Include="src\Engine\GameObject.cpp" />
     <ClCompile Include="src\Engine\Input.cpp" />
@@ -175,6 +177,7 @@
     <ClCompile Include="src\Engine\Textures.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="resource.h" />
     <ClInclude Include="src\Engine\Camera.h" />
     <ClInclude Include="src\Engine\Collision.h" />
     <ClInclude Include="src\Engine\Scene.h" />
@@ -188,9 +191,11 @@
     <ClInclude Include="src\Game\CoinPop.h" />
     <ClInclude Include="src\Game\Collider.h" />
     <ClInclude Include="src\Game\Enemy.h" />
+    <ClInclude Include="src\Game\Fireball.h" />
     <ClInclude Include="src\Game\FlightItem.h" />
     <ClInclude Include="src\Game\GameState.h" />
     <ClInclude Include="src\Game\GrowItem.h" />
+    <ClInclude Include="src\Game\PiranhaPlant.h" />
     <ClInclude Include="src\Game\Player.h" />
     <ClInclude Include="src\Engine\GameObject.h" />
     <ClInclude Include="src\Engine\Input.h" />
@@ -233,6 +238,9 @@
     <Image Include="assets\tiles\world-1-1.png" />
     <Image Include="assets\tiles\world-1-1_16px.png" />
     <Image Include="assets\tiles\[Example] NES - Super Mario Bros. 3 - Grass Land - Stage 1-1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="2dGame.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

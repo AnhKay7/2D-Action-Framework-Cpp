@@ -28,6 +28,7 @@ private:
     void SpawnObjects();
 
     void FlushSpawned();
+
 public:
     void Load() override;
     void Update(float dt) override;
@@ -39,4 +40,5 @@ public:
     std::vector<CGameObject*>& GetObjects() { return objects; }
     float GetMapHeightPx() { return (float)map.GetHeightPx(); }
     void OnPlayerDied();
+    CPlayer* GetPlayer() { return player; }
 };

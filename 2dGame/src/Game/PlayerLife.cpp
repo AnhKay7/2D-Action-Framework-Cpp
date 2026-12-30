@@ -13,6 +13,7 @@ void CPlayer::StartTransform(int toForm)
     form = toForm;
     transformTimer = TRANSFORM_TIME;
     swipeTimer = glideTimer = flapTimer = 0;
+    isCrouching = false;
     DebugOut(L"[PLAYER] Bien hinh: %d -> %d\n", transformFrom, transformTo);
 }
 
@@ -80,7 +81,10 @@ int CPlayer::GetAniId(int drawnForm)
             return ID_ANI_TAIL_PLAYER_FLAP;
         else
             return ID_ANI_BIG_PLAYER_FALL;
-
+    case PLAYER_STATE_CROUCH:
+        if (tail) return ID_ANI_TAIL_PLAYER_CROUCH;
+        else if (big) return ID_ANI_BIG_PLAYER_CROUCH;
+        else return ID_ANI_SMALL_PLAYER_IDLE;
     }
 
     return ID_ANI_SMALL_PLAYER_IDLE;
@@ -158,6 +162,7 @@ void CPlayer::Die(bool fellInPit)
     swipeTimer = glideTimer = flyTimer = flapTimer = 0;
     vx = vy = 0;
     invulnTimer = transformTimer = 0;
+    isCrouching = false;
     animator.Play(ID_ANI_PLAYER_DIE, true);
     DebugOut(L"[PLAYER] DIE!\n");
 }

@@ -8,6 +8,7 @@
 #define PLAYER_STATE_WALK       200
 #define PLAYER_STATE_RUN        210     
 #define PLAYER_STATE_SKID       220     
+#define PLAYER_STATE_CROUCH     300
 #define PLAYER_STATE_JUMP       400
 #define PLAYER_STATE_FALL       500
 #define PLAYER_STATE_TAIL_SWIPE 600
@@ -23,6 +24,7 @@
 #define KEY_RUN         'X'         
 #define KEY_MOVE_LEFT   VK_LEFT
 #define KEY_MOVE_RIGHT  VK_RIGHT
+#define KEY_CROUCH      VK_DOWN
 
 struct PlayerInput
 {
@@ -31,6 +33,7 @@ struct PlayerInput
     bool jumpHeld = false;
     bool runHeld = false;
     bool runPressed = false;
+    bool crouchHeld = false;
 };
 
 class CPlayer : public CGameObject
@@ -42,6 +45,7 @@ private:
 
     bool isOnGround = false;
     bool isSkidding = false;
+    bool isCrouching = false;
     int form = FORM_SMALL;
     float meter = 0;                
 
@@ -65,7 +69,7 @@ private:
     bool    deathJumped = false;
     bool    deathReported = false;    // đã báo PlayScene để nạp lại màn chưa
 
-    float   BBoxH() { return form != FORM_SMALL ? PlayerStats::BIG_BBOX_H : PlayerStats::BBOX_H; }
+    float   BBoxH() { return form != FORM_SMALL && !isCrouching ? PlayerStats::BIG_BBOX_H : PlayerStats::BBOX_H; }
     void    StartTransform(int toForm);
     void    UpdateTransform(float dt);                                        
     void    UpdateDying(float dt);                                            

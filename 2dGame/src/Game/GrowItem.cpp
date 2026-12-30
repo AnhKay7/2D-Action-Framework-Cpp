@@ -2,13 +2,16 @@
 #include "Engine/Collision.h"
 #include "Game/AssetIDs.h"
 #include "Game/Player.h"
+#include "Game/GameState.h" 
+#include "Engine/Debug.h"
 
-CGrowItem::CGrowItem(float x, float y) : CGameObject(x, y)
+CGrowItem::CGrowItem(float x, float y, bool isoneup) : CGameObject(x, y)
 {
+    this->isoneup = isoneup;
     emergeTargetY = y - 16;
     nx = 1;                       // ra khỏi khối thì đi sang phải
     SetState(GROW_STATE_EMERGE);
-    animator.Play(ID_ANI_GROW_ITEM);
+    animator.Play(isoneup ? ID_ANI_1UP_ITEM : ID_ANI_GROW_ITEM);
 }
 
 void CGrowItem::GetBoundingBox(float& l, float& t, float& r, float& b)
@@ -54,7 +57,13 @@ void CGrowItem::OnPlayerTouch(CGameObject* player)
     CPlayer* p = dynamic_cast<CPlayer*>(player);
     if (p != nullptr)
     {
-        p->Grow();
+        if (isoneup)
+        {
+            CGameState::Get()->lives++;
+            DebugOut(L"[Player] 1-UP lives=%d\n", CGameState::Get()->lives);
+        }
+        else
+            p->Grow();
         this->Delete();
     }
 }
