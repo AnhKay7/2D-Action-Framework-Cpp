@@ -29,6 +29,7 @@ void CPlayer::ReadInput()
 	in.jumpHeld = input->IsHeld(KEY_JUMP);
 	in.runHeld = input->IsHeld(KEY_RUN);
 	in.runPressed = input->IsPressed(KEY_RUN);
+	in.crouchHeld = input->IsHeld(KEY_CROUCH);
 }
 
 void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
@@ -63,6 +64,15 @@ void CPlayer::Update(float dt, std::vector<CGameObject*>* coObjects)
 		return;
 	}
 	ReadInput();
+	if (form == FORM_SMALL)
+		isCrouching = false;
+	else if (isOnGround)
+	{
+		if (in.crouchHeld)
+			isCrouching = true;
+		else if (isCrouching && HasHeadroom(BIG_BBOX_H, coObjects))
+			isCrouching = false;
+	}
 	if (CInput::GetInstance()->IsPressed('T')) GainTail();
 
 	UpdateHorizontal(dt);
@@ -159,7 +169,10 @@ void CPlayer::UpdateHorizontal(float dt)
 {
 	const bool onGround = IsOnGround();
 	isSkidding = false;
-
+	if (isCrouching && onGround) {
+		vx = Approach(vx, 0.0f, FRICTION * dt);
+		return;
+	}
 	if (in.moveDir == 0)
 	{
 		if (!onGround)
@@ -245,6 +258,10 @@ void CPlayer::UpdateState()
 {
 	if (UpdateTailState())
 		return;
+	if (isCrouching) {
+		SetState(PLAYER_STATE_CROUCH);
+		return;
+	}
 
 	if (!IsOnGround() || vy < 0) 
 	{

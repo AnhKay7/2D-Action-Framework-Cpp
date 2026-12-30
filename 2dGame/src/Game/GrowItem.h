@@ -15,9 +15,9 @@ class CGrowItem : public CGameObject
 {
     CAnimator animator;
     float emergeTargetY;          
-
+    bool isoneup = false;
 public:
-    CGrowItem(float x, float y);
+    CGrowItem(float x, float y, bool isoneup = false);
 
     int IsBlock() override { return 0; }
 

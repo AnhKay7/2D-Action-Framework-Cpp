@@ -18,7 +18,7 @@
 #define BACKBUFFER_WIDTH	320
 #define BACKBUFFER_HEIGHT	240
 
-#define UPDATES_PER_SECOND 60
+#define UPDATES_PER_SECOND 120
 #define FIXED_DT           (1000.0f / UPDATES_PER_SECOND)
 
 CScene* scene = nullptr;

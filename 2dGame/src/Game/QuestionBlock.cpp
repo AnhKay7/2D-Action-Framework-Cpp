@@ -55,6 +55,10 @@ void CQuestionBlock::SpawnContent(CGameObject* by)
             }
         }
     }
+    if (content == BlockContent::Extralife) {
+        CGrowItem* obj = new CGrowItem(x, y, true);
+        CPlayScene::current->Spawn(obj, true);
+    }
 
     SetState(QBLOCK_STATE_EMPTY);
 }

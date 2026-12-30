@@ -2,10 +2,11 @@
 
 // ===== Texture =====
 #define ID_TEX_PLAYER				10
-#define ID_TEX_FLIGHT_ITEM          30
+#define ID_TEX_ITEMS		        30
 #define ID_TEX_WALKER               20
 #define ID_TEX_SHELL_WALKER         21
 #define ID_TEX_SHELL                22
+#define ID_TEX_ENEMIES				23
 #define ID_TEX_BRICK                50
 #define ID_TEX_TILESET				60
 #define ID_TEX_STAGE_TILES			61
@@ -21,7 +22,10 @@
 #define ID_SPRITE_WALKER            20000
 #define ID_SPRITE_SHELL_WALKER      21000
 #define ID_SPRITE_SHELL             22000
-#define ID_SPRITE_FLIGHT_ITEM       30000
+#define ID_SPRITE_FIREBALL			23000
+#define ID_SPRITE_FLIGHT_ITEM       30100
+#define ID_SPRITE_GROW_ITEM			30000
+#define ID_SPRITE_1UP_ITEM			30200
 #define ID_SPRITE_BRICK             50000
 // ===== Sprite cắt từ tileset: ID = ID_SPRITE_TILE_BASE + số ô =====
 #define ID_SPRITE_TILE_BASE     60000
@@ -37,7 +41,6 @@
 #define TILE_COIN_1       333
 #define TILE_COIN_2       334
 #define TILE_COIN_3       335
-#define TILE_GROW_ITEM    367
 #pragma endregion
 
 #pragma region ANIMATION
@@ -55,6 +58,7 @@
 #define ID_ANI_BIG_PLAYER_SKID			109
 #define ID_ANI_BIG_PLAYER_JUMP			110
 #define ID_ANI_BIG_PLAYER_FALL			111
+#define ID_ANI_BIG_PLAYER_CROUCH		113
 
 #define ID_ANI_PLAYER_DIE				112
 
@@ -68,6 +72,7 @@
 #define ID_ANI_TAIL_PLAYER_GLIDE		127
 #define ID_ANI_TAIL_PLAYER_FLY			128
 #define ID_ANI_TAIL_PLAYER_FLAP			129
+#define ID_ANI_TAIL_PLAYER_CROUCH		130
 // ===== ENEMY =====
 #define ID_ANI_WALKER_WALK      300
 #define ID_ANI_WALKER_FLAT      301
@@ -77,6 +82,7 @@
 #define ID_ANI_SHELL_WAKE       312
 #define ID_ANI_SHELL_SPIN       313
 #define ID_ANI_SHELL_KNOCK      314
+#define ID_ANI_FIREBALL			320
 // ===== BLOCK & ITEM =====
 #define ID_ANI_QBLOCK           200
 #define ID_ANI_QBLOCK_EMPTY     201
@@ -85,12 +91,13 @@
 #define ID_ANI_COIN_POP         204
 #define ID_ANI_GROW_ITEM        205
 #define ID_ANI_BRICK_PIECE      206
+#define ID_ANI_1UP_ITEM			208
 #define ID_ANI_FLIGHT_ITEM      207
 #pragma endregion
 
 #pragma region TEX_PATH
 #define TEX_PATH_PLAYER			L"assets\\player\\mario-player.png"
-#define TEX_PATH_FLIGHT_ITEM    L"assets\\test\\flight_item_placeholder.png"
+#define TEX_PATH_ITEMS			L"assets\\items\\misc.png"
 #define TEX_PATH_ENEMIES		L"assets\\enemies\\enemies.png"
 #define TEX_PATH_WALKER         L"assets\\enemies\\walker.png"
 #define TEX_PATH_SHELL_WALKER   L"assets\\enemies\\shell_walker.png"
